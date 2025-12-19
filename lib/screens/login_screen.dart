@@ -185,33 +185,32 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _loginAsAIAgent() async {
     setState(() {
       _isLoading = true;
-      _statusMessage = 'Logging in as AI Agent...';
+      _statusMessage = 'Logging in to chat with AI Assistant...';
     });
 
     try {
-      // Create AI Agent user
-      User aiAgent = User(
-        uid: CometChatConfig.aiAgentUserId,
-        name: CometChatConfig.aiAgentUserName,
-        role: CometChatConfig.aiAgentUserRole,
+      // Login as the regular user first
+      User regularUser = User(
+        uid: CometChatConfig.regularUserId,
+        name: CometChatConfig.regularUserName,
       );
 
       // Try to create the user first (in case it doesn't exist)
       CometChat.createUser(
-        aiAgent,
+        regularUser,
         CometChatConfig.authKey,
         onSuccess: (user) {
-          print('✅ AI Agent user created successfully: ${user.uid}');
-          _performLogin(aiAgent);
+          print('✅ Regular user created successfully: ${user.uid}');
+          _performLoginForAIChat(regularUser);
         },
         onError: (error) {
           print('ℹ️ User might already exist, proceeding with login...');
-          _performLogin(aiAgent);
+          _performLoginForAIChat(regularUser);
         },
       );
     } catch (e) {
       setState(() {
-        _statusMessage = 'Error creating AI Agent: ${e.toString()}';
+        _statusMessage = 'Error creating user: ${e.toString()}';
         _isLoading = false;
       });
     }
@@ -252,6 +251,78 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  /// Perform login for AI chat (login as regular user, then navigate to AI chat)
+  void _performLoginForAIChat(User user) async {
+    try {
+      CometChat.login(
+        user.uid,
+        CometChatConfig.authKey,
+        onSuccess: (loggedInUser) {
+          print('✅ User logged in successfully: ${loggedInUser.uid}');
+          setState(() {
+            _statusMessage = 'Login successful! Fetching AI agent details...';
+          });
+          
+          // Fetch the actual AI agent details from CometChat
+          _fetchAIAgentDetails();
+        },
+        onError: (error) {
+          setState(() {
+            _statusMessage = 'Login failed: ${error.toString()}';
+            _isLoading = false;
+          });
+        },
+      );
+    } catch (e) {
+      setState(() {
+        _statusMessage = 'Login error: ${e.toString()}';
+        _isLoading = false;
+      });
+    }
+  }
+
+  /// Fetch AI agent details from CometChat servers
+  void _fetchAIAgentDetails() async {
+    try {
+      CometChat.getUser(
+        CometChatConfig.aiAgentUserId,
+        onSuccess: (User fetchedAgent) {
+          print('✅ AI Agent fetched successfully: ${fetchedAgent.name}');
+          setState(() {
+            _statusMessage = 'AI Agent found: ${fetchedAgent.name}';
+          });
+          
+          // Navigate to AI chat with the real agent details
+          _navigateToAIChat(fetchedAgent);
+        },
+        onError: (error) {
+          print('❌ Failed to fetch AI agent: ${error.toString()}');
+          // Fallback: create a local user object if agent doesn't exist on server
+          User fallbackAgent = User(
+            uid: CometChatConfig.aiAgentUserId,
+            name: CometChatConfig.aiAgentUserName,
+            role: CometChatConfig.aiAgentUserRole,
+          );
+          
+          setState(() {
+            _statusMessage = 'Using fallback AI agent name: ${fallbackAgent.name}';
+          });
+          
+          _navigateToAIChat(fallbackAgent);
+        },
+      );
+    } catch (e) {
+      print('❌ Error fetching AI agent: ${e.toString()}');
+      // Fallback to local user object
+      User fallbackAgent = User(
+        uid: CometChatConfig.aiAgentUserId,
+        name: CometChatConfig.aiAgentUserName,
+        role: CometChatConfig.aiAgentUserRole,
+      );
+      _navigateToAIChat(fallbackAgent);
+    }
+  }
+
   /// Perform the actual login
   void _performLogin(User user) async {
     try {
@@ -280,6 +351,19 @@ class _LoginScreenState extends State<LoginScreen> {
         _isLoading = false;
       });
     }
+  }
+
+  /// Navigate to AI chat screen
+  void _navigateToAIChat(User aiAgent) {
+    Future.delayed(const Duration(seconds: 1), () {
+      if (mounted) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (context) => AIAssistantChatScreen(user: aiAgent),
+          ),
+        );
+      }
+    });
   }
 
   /// Navigate to chat screen
