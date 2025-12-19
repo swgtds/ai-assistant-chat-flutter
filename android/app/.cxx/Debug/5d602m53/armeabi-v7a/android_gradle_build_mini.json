@@ -1,0 +1,20 @@
+{
+  "buildFiles": [
+    "/home/swag/development/flutter/packages/flutter_tools/gradle/src/main/groovy/CMakeLists.txt"
+  ],
+  "cleanCommandsComponents": [
+    [
+      "/home/swag/Android/Sdk/cmake/3.22.1/bin/ninja",
+      "-C",
+      "/home/swag/internship-cometchat/ai-assistant-chat-flutter/android/app/.cxx/Debug/5d602m53/armeabi-v7a",
+      "clean"
+    ]
+  ],
+  "buildTargetsCommandComponents": [
+    "/home/swag/Android/Sdk/cmake/3.22.1/bin/ninja",
+    "-C",
+    "/home/swag/internship-cometchat/ai-assistant-chat-flutter/android/app/.cxx/Debug/5d602m53/armeabi-v7a",
+    "{LIST_OF_TARGETS_TO_BUILD}"
+  ],
+  "libraries": {}
+}
