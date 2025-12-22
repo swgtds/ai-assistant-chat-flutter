@@ -47,7 +47,7 @@ Before running this app, ensure you have:
 ### 1. Clone the Repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/swgtds/ai-assistant-chat-flutter
 cd ai-assistant-chat-flutter
 ```
 
